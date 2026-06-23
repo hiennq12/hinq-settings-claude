@@ -7,15 +7,22 @@ status line giống hệt trên một máy mới.
 ## Kết quả hiển thị
 
 ```
-user@host ~/projects/onepay [main]
-5h 7.00% (4h34m)  ·  7d 9.00% (5d6h)
+user@host ~/projects/onepay [main]  ·  Opus 4.8 think:high
+ctx [░░░░░░░░░░] 2.00%  ·  5h [██░░░░░░░░] 7.00% (4h34m)  ·  7d [█░░░░░░░░░] 9.00% (5d6h)
 ```
 
-- **Dòng 1:** `user@host` + thư mục hiện tại (màu cyan, rút gọn `~` cho $HOME) + `[git-branch]` (xanh lá) khi đang trong git repo.
+- **Dòng 1:** `user@host` + thư mục hiện tại (màu cyan, rút gọn `~` cho $HOME) + `[git-branch]`
+  (xanh lá) khi đang trong git repo + **tên model** (tím, `.model.display_name`) + **thinking
+  effort** hiện tại (`think:<level>` lấy từ `.effort.level`; hiện `think:off` khi
+  `.thinking.enabled = false`).
 - **Dòng 2 (quota):**
+  - `ctx` = % **context window** đã dùng (`.context_window.used_percentage`) — không có đếm
+    ngược vì không theo thời gian.
   - `5h` = % quota cửa sổ **5 giờ** đã dùng + thời gian còn lại tới khi reset.
   - `7d` = % quota **7 ngày** đã dùng + thời gian còn lại tới khi reset.
-  - Màu phần trăm: **xanh** `<50%`, **vàng** `50–79%`, **đỏ** `≥80%`.
+  - **Thanh bar `[██░░░░░░░░]`** (rộng 10 ô) trực quan hoá mức đã dùng: ô đặc `█` = đã dùng,
+    ô `░` xám = còn lại. Số ô làm tròn gần nhất (vd 9% → 1 ô, 65% → 7 ô).
+  - Màu phần trăm **và** màu phần đặc của bar: **xanh** `<50%`, **vàng** `50–79%`, **đỏ** `≥80%`.
 
 ## Yêu cầu
 
@@ -91,6 +98,10 @@ lần render. Script đọc JSON đó bằng `jq`. Các trường được dùng
 | Trường JSON | Dùng để |
 |---|---|
 | `.cwd` | thư mục hiện tại |
+| `.model.display_name` | tên model (dòng 1) |
+| `.effort.level` | thinking effort hiện tại (`high`/`medium`/`low`) |
+| `.thinking.enabled` | bật/tắt thinking → hiện `think:off` khi `false` |
+| `.context_window.used_percentage` | % context window đã dùng |
 | `.rate_limits.five_hour.used_percentage` | % quota 5h |
 | `.rate_limits.five_hour.resets_at` | mốc reset 5h (unix timestamp) |
 | `.rate_limits.seven_day.used_percentage` | % quota 7 ngày |
@@ -135,6 +146,9 @@ echo '{
 
 - **Đổi màu / ngưỡng cảnh báo:** sửa hàm `pct_color` (mã màu ANSI: `31`=đỏ, `33`=vàng, `32`=xanh, `36`=cyan, `90`=xám).
 - **Số chữ số thập phân:** sửa `pct_fmt` → `printf '%.2f'` (đổi `2` thành số bạn muốn).
+- **Độ rộng thanh bar:** đổi tham số thứ 2 khi gọi `make_bar "$h5_pct" 10` (vd `20` cho bar dài hơn).
+- **Ký tự thanh bar:** sửa 2 ký tự `█` / `░` trong hàm `make_bar`. Muốn thuần ASCII thì
+  đổi thành `#` / `-`. Bỏ `[ ]` bao quanh thì sửa chuỗi `printf` ở khối lắp `quota`.
 - **Thêm model/cost/context:** các trường khác trong JSON gồm `.model.display_name`,
   `.cost.total_cost_usd`, `.context_window.used_percentage`, `.version`, `.output_style.name`...
   Đọc tương tự bằng `jq -r '.<đường_dẫn>'`.
