@@ -75,13 +75,11 @@ fmt_reset() {
 SEP=$(printf '\033[90m  ·  \033[0m')
 
 # Context-window usage (no reset countdown — it's not time-based)
-ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // empty')
+# Always shown: defaults to 0 when Claude Code doesn't send the field.
+ctx_pct=$(echo "$input" | jq -r '.context_window.used_percentage // 0')
 
-quota=""
-if [ -n "$ctx_pct" ]; then
-    quota+=$(printf '\033[0mctx [%s\033[0m] %s%s%%\033[0m' \
-        "$(make_bar "$ctx_pct" 10)" "$(pct_color "$ctx_pct")" "$(pct_fmt "$ctx_pct")")
-fi
+quota=$(printf '\033[0mctx [%s\033[0m] %s%s%%\033[0m' \
+    "$(make_bar "$ctx_pct" 10)" "$(pct_color "$ctx_pct")" "$(pct_fmt "$ctx_pct")")
 if echo "$input" | jq -e '.rate_limits' > /dev/null 2>&1; then
     h5_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
     h5_rst=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')

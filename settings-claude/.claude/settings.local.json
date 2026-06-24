@@ -5,7 +5,9 @@
       "Bash(rtk ls *)",
       "Bash(claude --version)",
       "Bash(cp statusline-command.sh ~/.claude/statusline-command.sh)",
-      "Bash(bash ~/.claude/statusline-command.sh)"
+      "Bash(bash ~/.claude/statusline-command.sh)",
+      "Bash(rtk grep *)",
+      "Bash(rtk diff *)"
     ]
   }
 }
